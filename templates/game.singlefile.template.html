@@ -1,0 +1,1252 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>__TITLE__</title>
+    <style>
+      :root{
+        --bg:#0b0f14;
+        --panel:rgba(255,255,255,.06);
+        --text:#eef2ff;
+        --muted:rgba(238,242,255,.75);
+        --primary:#7c3aed;
+        --primary2:#22c55e;
+        --danger:#ef4444;
+        --radius:16px;
+        --shadow: 0 14px 40px rgba(0,0,0,.45);
+        --maxw: 980px;
+      }
+      *{ box-sizing:border-box; }
+      body{
+        margin:0;
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "PingFang SC","Microsoft YaHei", sans-serif;
+        background: radial-gradient(1200px 800px at 30% 10%, rgba(124,58,237,.25), transparent 60%),
+                    radial-gradient(900px 700px at 80% 30%, rgba(34,197,94,.18), transparent 55%),
+                    var(--bg);
+        color:var(--text);
+        min-height:100vh;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        padding:24px;
+      }
+      .app{
+        width:min(var(--maxw), 100%);
+      }
+      .card{
+        background:var(--panel);
+        border:1px solid rgba(255,255,255,.08);
+        border-radius:var(--radius);
+        box-shadow: var(--shadow);
+        overflow:hidden;
+      }
+      .header{
+        padding:18px 20px;
+        display:flex;
+        gap:12px;
+        align-items:center;
+        justify-content:space-between;
+        border-bottom:1px solid rgba(255,255,255,.08);
+      }
+      .title{
+        font-size:16px;
+        font-weight:700;
+        letter-spacing:.2px;
+        display:flex;
+        flex-direction:column;
+        gap:2px;
+      }
+      .subtitle{
+        font-size:12px;
+        color:var(--muted);
+        font-weight:500;
+      }
+      .pill{
+        font-size:12px;
+        padding:6px 10px;
+        border-radius:999px;
+        background:rgba(255,255,255,.08);
+        border:1px solid rgba(255,255,255,.10);
+        color:var(--muted);
+      }
+      .topActions{
+        display:flex;
+        align-items:center;
+        gap:10px;
+      }
+      .linkBtn{
+        background:rgba(255,255,255,.08);
+        border:1px solid rgba(255,255,255,.14);
+        padding:8px 10px;
+        border-radius:10px;
+        font-weight:800;
+        font-size:12px;
+        color:var(--text);
+      }
+      .stage{
+        padding:18px;
+        display:none;
+      }
+      .stage.active{ display:block; }
+      .hero{
+        padding:26px 22px 34px 22px;
+        text-align:center;
+      }
+      .posterWrap{
+        width:fit-content;
+        max-width:100%;
+        margin: 0 auto 16px auto;
+        border-radius: 18px;
+        overflow:hidden;
+        border:1px solid rgba(255,255,255,.10);
+        background:transparent;
+        box-shadow: 0 18px 50px rgba(0,0,0,.55);
+        position:relative;
+        display:flex;
+        justify-content:center;
+      }
+      .posterWrap::after{
+        content:"";
+        position:absolute;
+        inset:0;
+        background: linear-gradient(180deg, rgba(0,0,0,.05), rgba(0,0,0,.65));
+        pointer-events:none;
+      }
+      .posterWrap img{
+        width:auto;
+        max-width:100%;
+        height:auto;
+        max-height:min(74vh, 720px);
+        display:block;
+        object-fit:contain;
+        /* 轻微锐化/情绪提亮（不夸张） */
+        filter: saturate(1.06) contrast(1.04);
+      }
+      /* 竖图给更大的可视高度 */
+      .posterWrap.portrait img{ max-height:min(78vh, 760px); }
+      .posterWrap.landscape img{ max-height:min(56vh, 560px); width:100%; }
+      .posterFallback{
+        padding:38px 16px;
+        text-align:left;
+      }
+      .posterFallback .big{
+        font-size:22px;
+        font-weight:900;
+        margin-bottom:6px;
+      }
+      .posterFallback .small{
+        font-size:12px;
+        color:var(--muted);
+        line-height:1.6;
+      }
+      .hero h1{
+        margin:0 0 10px 0;
+        font-size:34px;
+        line-height:1.15;
+      }
+      .hero p{
+        margin:0 auto 18px auto;
+        max-width: 52ch;
+        color:var(--muted);
+        line-height:1.6;
+      }
+      .btns{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+      button{
+        cursor:pointer;
+        border:0;
+        border-radius:12px;
+        padding:12px 16px;
+        font-weight:700;
+        color:var(--text);
+        background:rgba(255,255,255,.10);
+        border:1px solid rgba(255,255,255,.14);
+      }
+      button.primary{
+        background:linear-gradient(135deg, rgba(124,58,237,1), rgba(34,197,94,1));
+        border:0;
+      }
+      button:disabled{
+        opacity:.55;
+        cursor:not-allowed;
+      }
+      .playerWrap{
+        display:grid;
+        grid-template-columns: 1fr;
+        gap:14px;
+      }
+      .videoWrap{
+        background:rgba(0,0,0,.35);
+        border:1px solid rgba(255,255,255,.08);
+        border-radius:16px;
+        overflow:hidden;
+        margin:0 auto;
+      }
+      .videoWrap.portrait{
+        width:min(360px, 92vw);
+        aspect-ratio:9/16;
+      }
+      .videoWrap.landscape{
+        width:min(var(--maxw), 100%);
+        aspect-ratio:16/9;
+      }
+      video{
+        width:100%;
+        height:100%;
+        display:block;
+        background:#000;
+        object-fit:contain;
+      }
+      .nodeInfo{
+        display:flex;
+        gap:10px;
+        align-items:flex-start;
+        justify-content:space-between;
+        flex-wrap:wrap;
+      }
+      .nodeInfo .left{
+        display:flex;
+        flex-direction:column;
+        gap:4px;
+      }
+      .nodeTitle{ font-size:16px; font-weight:800; }
+      .nodeDesc{ font-size:13px; color:var(--muted); line-height:1.6; }
+      .captionBox{
+        margin-top:10px;
+        min-height:56px;
+        padding:12px 14px;
+        border-radius:14px;
+        background:rgba(0,0,0,.34);
+        border:1px solid rgba(255,255,255,.10);
+        font-size:14px;
+        line-height:1.7;
+        color:var(--text);
+        white-space:pre-wrap;
+      }
+      .captionHint{
+        display:block;
+        margin-bottom:6px;
+        font-size:11px;
+        color:var(--muted);
+      }
+      .playTools{
+        display:flex;
+        gap:8px;
+        flex-wrap:wrap;
+        margin-top:10px;
+      }
+      .choices{
+        display:flex;
+        gap:10px;
+        flex-wrap:wrap;
+      }
+      .choices button{
+        background:rgba(255,255,255,.08);
+      }
+      .toast{
+        margin-top:10px;
+        padding:10px 12px;
+        border-radius:12px;
+        border:1px solid rgba(239,68,68,.35);
+        background:rgba(239,68,68,.10);
+        color:#fecaca;
+        display:none;
+        font-size:12px;
+        line-height:1.5;
+      }
+      .toast.show{ display:block; }
+      .endingArt{
+        width:fit-content;
+        max-width:100%;
+        border-radius:16px;
+        border:1px solid rgba(255,255,255,.10);
+        overflow:hidden;
+        background:transparent;
+        margin:0 auto 12px auto;
+        display:flex;
+        justify-content:center;
+      }
+      .endingArt img{
+        width:auto;
+        max-width:100%;
+        height:auto;
+        max-height:min(74vh, 720px);
+        display:block;
+        object-fit:contain;
+        filter: saturate(1.06) contrast(1.04);
+      }
+      .endingArt.portrait img{ max-height:min(78vh, 760px); }
+      .endingArt.landscape img{ max-height:min(56vh, 560px); width:100%; }
+
+      details.voicePanel{
+        width:100%;
+        background:rgba(255,255,255,.06);
+        border:1px solid rgba(255,255,255,.10);
+        border-radius:12px;
+        padding:8px 10px;
+        display:none; /* 默认隐藏，除非 ui.features.showVoiceSettings=true */
+      }
+      details.voicePanel > summary{
+        cursor:pointer;
+        list-style:none;
+        font-weight:900;
+        font-size:12px;
+        color:var(--text);
+        user-select:none;
+      }
+      details.voicePanel > summary::-webkit-details-marker{ display:none; }
+      .voiceGrid{
+        display:grid;
+        grid-template-columns: 1fr;
+        gap:8px;
+        margin-top:10px;
+      }
+      .voiceRow{
+        display:flex;
+        gap:10px;
+        align-items:center;
+        flex-wrap:wrap;
+      }
+      .voiceRow label{ font-size:12px; color:var(--muted); }
+      .voiceRow select{
+        flex:1;
+        min-width: 220px;
+        padding:8px 10px;
+        border-radius:10px;
+        border:1px solid rgba(255,255,255,.12);
+        background:rgba(0,0,0,.25);
+        color:var(--text);
+      }
+      .voiceRow input[type="checkbox"]{ transform: translateY(1px); }
+      .footerNote{
+        margin-top:12px;
+        color:var(--muted);
+        font-size:12px;
+        line-height:1.5;
+        text-align:center;
+      }
+      code.kbd{
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        background:rgba(255,255,255,.10);
+        border:1px solid rgba(255,255,255,.12);
+        padding:2px 6px;
+        border-radius:8px;
+        color:var(--text);
+      }
+
+      /* 地图/章节弹窗 */
+      .modalMask{
+        position:fixed;
+        inset:0;
+        background:rgba(0,0,0,.55);
+        display:none;
+        align-items:center;
+        justify-content:center;
+        padding:18px;
+        z-index:999;
+      }
+      .modalMask.show{ display:flex; }
+      .modal{
+        width:min(980px, 100%);
+        max-height: min(80vh, 780px);
+        overflow:auto;
+        border-radius:18px;
+        background:rgba(15,20,28,.92);
+        border:1px solid rgba(255,255,255,.10);
+        box-shadow: var(--shadow);
+      }
+      .modalHeader{
+        position:sticky;
+        top:0;
+        background:rgba(15,20,28,.96);
+        padding:14px 16px;
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:12px;
+        border-bottom:1px solid rgba(255,255,255,.10);
+      }
+      .modalTitle{ font-weight:900; }
+      .modalBody{ padding:14px 16px 18px 16px; }
+      .mapGrid{
+        display:grid;
+        grid-template-columns: 1fr;
+        gap:12px;
+      }
+      .mapCard{
+        background:rgba(255,255,255,.06);
+        border:1px solid rgba(255,255,255,.10);
+        border-radius:14px;
+        padding:12px;
+      }
+      .mapCardTitle{
+        font-weight:900;
+        margin-bottom:6px;
+      }
+      .mapLine{
+        font-size:12px;
+        color:var(--muted);
+        line-height:1.7;
+        white-space:pre-wrap;
+      }
+      .nodeList{
+        display:flex;
+        flex-wrap:wrap;
+        gap:8px;
+        margin-top:10px;
+      }
+      .nodeChip{
+        font-size:12px;
+        padding:8px 10px;
+        border-radius:999px;
+        background:rgba(255,255,255,.08);
+        border:1px solid rgba(255,255,255,.12);
+        color:var(--text);
+      }
+      .nodeChip.active{
+        background:rgba(124,58,237,.28);
+        border-color:rgba(124,58,237,.50);
+      }
+
+      /* 新手引导 */
+      .introGrid{
+        display:grid;
+        grid-template-columns: 1fr;
+        gap:10px;
+      }
+      .introText{
+        font-size:13px;
+        color:var(--muted);
+        line-height:1.75;
+        white-space:pre-wrap;
+      }
+      .introKpis{
+        display:flex;
+        flex-wrap:wrap;
+        gap:8px;
+        margin-top:6px;
+      }
+      .kpi{
+        font-size:12px;
+        padding:8px 10px;
+        border-radius:12px;
+        background:rgba(255,255,255,.06);
+        border:1px solid rgba(255,255,255,.10);
+        color:var(--text);
+      }
+      .introActions{
+        display:flex;
+        gap:10px;
+        flex-wrap:wrap;
+        margin-top:10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <div class="card">
+        <div class="header">
+          <div class="title">
+            <div id="uiTitle">__TITLE__</div>
+            <div class="subtitle" id="uiSubtitle">__TAGLINE__</div>
+          </div>
+          <div class="topActions">
+            <button class="linkBtn" id="btnSound" type="button" title="开关旁白（不影响视频声音）">开旁白</button>
+            <button class="linkBtn" id="btnMap" type="button">地图</button>
+            <div class="pill" id="uiPill">离线可玩 · HTML 单文件</div>
+          </div>
+        </div>
+
+        <!-- 开场页 -->
+        <section class="stage active" id="stageStart">
+          <div class="hero">
+            <div class="posterWrap" id="posterWrap">
+              <img id="startPoster" alt="游戏海报" style="display:none;" />
+              <div class="posterFallback" id="posterFallback">
+                <div class="big">__TITLE__</div>
+                <div class="small">__TAGLINE__</div>
+              </div>
+            </div>
+            <h1 id="startTitle">__TITLE__</h1>
+            <p id="startSynopsis">__SYNOPSIS__</p>
+            <div class="btns">
+              <button class="primary" id="btnStart">开始</button>
+              <button id="btnJump">选择章节</button>
+            </div>
+            <div class="footerNote">提示：若浏览器阻止自动播放，请点击播放器上的播放按钮。</div>
+          </div>
+        </section>
+
+        <!-- 播放页 -->
+        <section class="stage" id="stagePlay">
+          <div class="playerWrap">
+            <div class="videoWrap">
+              <video id="video" controls playsinline preload="auto"></video>
+            </div>
+            <div class="captionBox" id="captionBox">
+              <span class="captionHint">字幕 / 旁白</span>
+              <span id="captionText">点击开始后，这里会显示当前节点的字幕与旁白。</span>
+            </div>
+
+            <div class="nodeInfo">
+              <div class="left">
+                <div class="nodeTitle" id="nodeTitle"></div>
+                <div class="nodeDesc" id="nodeDesc"></div>
+                <div class="playTools">
+                  <button id="btnReplayNode" type="button">重新播放本段</button>
+                  <details class="voicePanel" id="voicePanel">
+                    <summary>语音设置</summary>
+                    <div class="voiceGrid">
+                      <div class="voiceRow">
+                        <label><input id="speechOn" type="checkbox" /> 开启朗读</label>
+                      </div>
+                      <div class="voiceRow">
+                        <label>旁白女声</label>
+                        <select id="voiceNarr"></select>
+                      </div>
+                      <div class="voiceRow">
+                        <label>对白男声</label>
+                        <select id="voiceDlg"></select>
+                      </div>
+                      <div class="voiceRow" style="font-size:11px;color:var(--muted);line-height:1.6;">
+                        提示：这里列的是你浏览器/系统当前可用音色；如果列表为空，刷新页面或换浏览器试试。
+                      </div>
+                    </div>
+                  </details>
+                </div>
+              </div>
+              <div class="choices" id="choices"></div>
+            </div>
+
+            <div class="toast" id="toast"></div>
+          </div>
+        </section>
+
+        <!-- 结局页 -->
+        <section class="stage" id="stageEnd">
+          <div class="playerWrap">
+            <div class="endingArt" id="endingArt" style="display:none;">
+              <img id="endingImg" alt="结局插画" />
+            </div>
+            <div class="nodeInfo">
+              <div class="left">
+                <div class="nodeTitle" id="endingTitle">结局</div>
+                <div class="nodeDesc" id="endingText"></div>
+              </div>
+              <div class="choices">
+                <button class="primary" id="btnRestart">回到开场</button>
+                <button id="btnReplay">重播结局</button>
+              </div>
+            </div>
+            <div class="footerNote">本作品为自动生成 Demo，可在 <code class="kbd">story.json</code> 中编辑节点与分支后重新打包。</div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- 地图/章节弹窗（必须在脚本前，确保能绑定事件） -->
+    <div class="modalMask" id="mapMask" aria-hidden="true">
+      <div class="modal" role="dialog" aria-modal="true" aria-label="地图与章节">
+        <div class="modalHeader">
+          <div class="modalTitle">地图与章节</div>
+          <button class="linkBtn" id="mapClose" type="button">关闭</button>
+        </div>
+        <div class="modalBody">
+          <div class="mapGrid">
+            <div class="mapCard">
+              <div class="mapCardTitle">路线图（文字版）</div>
+              <div class="mapLine" id="mapRoute"></div>
+            </div>
+            <div class="mapCard">
+              <div class="mapCardTitle">章节列表（点击跳转）</div>
+              <div class="nodeList" id="mapNodes"></div>
+              <div class="mapLine" style="margin-top:10px;">提示：如果素材缺失，本节点仍可进入，但可能会提示“缺少视频/海报”。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 新手引导（只弹一次） -->
+    <div class="modalMask" id="introMask" aria-hidden="true">
+      <div class="modal" role="dialog" aria-modal="true" aria-label="新手引导">
+        <div class="modalHeader">
+          <div class="modalTitle">新手引导</div>
+          <button class="linkBtn" id="introClose" type="button">我知道了</button>
+        </div>
+        <div class="modalBody">
+          <div class="introGrid">
+            <div class="mapCard">
+              <div class="mapCardTitle">怎么玩？</div>
+              <div class="introText" id="introText">
+1) 先播放当前节点视频（或缺视频会提示）。 
+2) 视频播完出现选项按钮，点击即可跳到下一个节点。 
+3) 任何时候点右上角“地图”，可查看路线并直接跳转章节。
+              </div>
+              <div class="introKpis">
+                <div class="kpi">支持分支跳转</div>
+                <div class="kpi">支持章节跳转</div>
+                <div class="kpi">缺素材不崩</div>
+              </div>
+              <div class="introActions">
+                <button class="primary" id="introOpenMap" type="button">打开地图</button>
+                <button id="introContinue" type="button">直接开始</button>
+              </div>
+            </div>
+            <div class="mapLine">这个引导只会自动弹出一次（清除浏览器缓存/本地存储后会再次出现）。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // 生成器应把 story.json 内容内嵌到此处（严格 JSON）
+      // eslint-disable-next-line
+      window.__STORY__ = __STORY_JSON__;
+    </script>
+
+    <script>
+      // 生成器应把 UI 配置内嵌到此处（严格 JSON）。若未提供，构建器会注入默认配置。
+      // eslint-disable-next-line
+      window.__UI__ = __UI_CONFIG_JSON__;
+    </script>
+
+    <script>
+      (function () {
+        const STORY = window.__STORY__;
+        const UI = window.__UI__ || {};
+        if (!STORY || !STORY.nodes || !STORY.nodes.length) {
+          document.body.innerHTML = '<pre style="color:#fff;padding:24px;">缺少 story 数据：请检查生成器是否正确注入内嵌的 story JSON。</pre>';
+          return;
+        }
+
+        const byId = Object.create(null);
+        for (const n of STORY.nodes) byId[n.id] = n;
+
+        const el = {
+          stageStart: document.getElementById('stageStart'),
+          stagePlay: document.getElementById('stagePlay'),
+          stageEnd: document.getElementById('stageEnd'),
+          btnStart: document.getElementById('btnStart'),
+          btnJump: document.getElementById('btnJump'),
+          btnMap: document.getElementById('btnMap'),
+          btnSound: document.getElementById('btnSound'),
+          btnRestart: document.getElementById('btnRestart'),
+          btnReplay: document.getElementById('btnReplay'),
+          introMask: document.getElementById('introMask'),
+          introClose: document.getElementById('introClose'),
+          introOpenMap: document.getElementById('introOpenMap'),
+          introContinue: document.getElementById('introContinue'),
+          uiTitle: document.getElementById('uiTitle'),
+          uiSubtitle: document.getElementById('uiSubtitle'),
+          startTitle: document.getElementById('startTitle'),
+          startSynopsis: document.getElementById('startSynopsis'),
+          startPoster: document.getElementById('startPoster'),
+          posterWrap: document.getElementById('posterWrap'),
+          posterFallback: document.getElementById('posterFallback'),
+          video: document.getElementById('video'),
+          captionBox: document.getElementById('captionBox'),
+          captionText: document.getElementById('captionText'),
+          btnReplayNode: document.getElementById('btnReplayNode'),
+          speechOn: document.getElementById('speechOn'),
+          voiceNarr: document.getElementById('voiceNarr'),
+          voiceDlg: document.getElementById('voiceDlg'),
+          nodeTitle: document.getElementById('nodeTitle'),
+          nodeDesc: document.getElementById('nodeDesc'),
+          choices: document.getElementById('choices'),
+          toast: document.getElementById('toast'),
+          endingText: document.getElementById('endingText'),
+          endingArt: document.getElementById('endingArt'),
+          endingImg: document.getElementById('endingImg'),
+          mapMask: document.getElementById('mapMask'),
+          mapClose: document.getElementById('mapClose'),
+          mapRoute: document.getElementById('mapRoute'),
+          mapNodes: document.getElementById('mapNodes')
+        };
+
+        const meta = STORY.meta || {};
+        const theme = (UI.theme || {});
+        const colors = (theme.colors || {});
+        const layout = (UI.layout || {});
+        const features = (UI.features || {});
+        const copy = (UI.copy || {});
+
+        // 主题注入（不写死：允许 ui.json 覆盖）
+        const root = document.documentElement;
+        if (theme.fontFamily) root.style.setProperty('font-family', theme.fontFamily);
+        if (colors.bg) root.style.setProperty('--bg', colors.bg);
+        if (colors.panel) root.style.setProperty('--panel', colors.panel);
+        if (colors.text) root.style.setProperty('--text', colors.text);
+        if (colors.muted) root.style.setProperty('--muted', colors.muted);
+        if (colors.primary) root.style.setProperty('--primary', colors.primary);
+        if (colors.primary2) root.style.setProperty('--primary2', colors.primary2);
+        if (colors.danger) root.style.setProperty('--danger', colors.danger);
+        if (layout.maxWidth) root.style.setProperty('--maxw', String(layout.maxWidth) + 'px');
+        el.uiTitle.textContent = meta.title || '互动影游';
+        el.startTitle.textContent = meta.title || '互动影游';
+        el.uiSubtitle.textContent = meta.tagline || '';
+        el.startSynopsis.textContent = meta.synopsis || '';
+        document.title = meta.title || document.title;
+
+        function getFinalAspectRatio() {
+          const ar = (layout.videoAspectRatio || 'auto');
+          const qAr = meta.questionnaire && meta.questionnaire.aspect_ratio;
+          return (ar && ar !== 'auto') ? ar : (qAr === '竖版9:16' ? '9/16' : (qAr === '横版16:9' ? '16/9' : ''));
+        }
+        function applyAspectClasses(finalAr) {
+          const setArClass = (elx) => {
+            if (!elx) return;
+            elx.classList.remove('portrait', 'landscape');
+            if (finalAr === '9/16') elx.classList.add('portrait');
+            else elx.classList.add('landscape');
+          };
+          setArClass(document.querySelector('.videoWrap'));
+          setArClass(el.posterWrap);
+          setArClass(el.endingArt);
+        }
+        // 初始即应用（解决首页海报过大/样式不按比例的问题）
+        applyAspectClasses(getFinalAspectRatio());
+
+        // 首页海报（可选）
+        // 文案可配置
+        if (copy.pill) {
+          const pill = document.getElementById('uiPill');
+          if (pill) pill.textContent = copy.pill;
+        }
+        const introTitle = document.querySelector('#introMask .modalTitle');
+        if (introTitle && copy.introTitle) introTitle.textContent = copy.introTitle;
+        const introText = document.getElementById('introText');
+        if (introText && copy.introBody) introText.textContent = copy.introBody;
+        const kpiWrap = document.querySelector('#introMask .introKpis');
+        if (kpiWrap && Array.isArray(copy.introKpis)) {
+          kpiWrap.innerHTML = '';
+          for (const s of copy.introKpis) {
+            const d = document.createElement('div');
+            d.className = 'kpi';
+            d.textContent = s;
+            kpiWrap.appendChild(d);
+          }
+        }
+
+        if (meta.poster && el.startPoster) {
+          el.startPoster.src = meta.poster;
+          el.startPoster.style.display = 'block';
+          if (el.posterFallback) el.posterFallback.style.display = 'none';
+          if (el.posterFallback) el.posterFallback.style.display = 'none';
+          el.startPoster.onerror = () => {
+            el.startPoster.style.display = 'none';
+            if (el.posterFallback) el.posterFallback.style.display = 'block';
+          };
+        }
+
+        let currentNodeId = STORY.startNodeId;
+        let lastPlayedNodeId = null;
+        let waitingChoice = false;
+        let pendingStartNodeId = '';
+        let speechTimers = [];
+        // TTS 旁白（与视频声音分离）
+        let speechEnabled = true;
+        let voicesCache = [];
+        // 视频声音（只用于应对浏览器“带声音自动播放”限制；可被 safeAutoPlay 临时改为 true）
+        // 注意：不持久化到 localStorage，避免“某次自动播放失败导致永久静音”的体验
+        let videoMuted = false;
+
+        function isExternalVideoAudioLikely() {
+          // 约定：当 meta.videoDefaults.provider 有值时，通常表示“视频来自 API / 用户素材”，视频本身可能自带音轨
+          // 这种情况下默认关闭网页 TTS，避免双声道冲突
+          const vd = meta.videoDefaults || {};
+          const provider = (vd.provider || '').trim();
+          return !!provider;
+        }
+
+        // 默认：如果很可能是“外部视频音轨”，则关闭 TTS；否则保持开启
+        speechEnabled = !isExternalVideoAudioLikely();
+
+        function applyVideoSoundState() {
+          if (el.video) el.video.muted = !!videoMuted;
+        }
+        function applyTtsState() {
+          if (el.speechOn) el.speechOn.checked = !!speechEnabled;
+          if (!speechEnabled) clearSpeech();
+          if (el.btnSound) {
+            el.btnSound.textContent = speechEnabled ? '关旁白' : '开旁白';
+            el.btnSound.title = '开关旁白（不影响视频声音）';
+          }
+        }
+
+        async function safeAutoPlay(node) {
+          // 说明：
+          // - 多数浏览器禁止“带声音自动播放”，但允许“静音自动播放”
+          // - 我们先按当前声音状态尝试；若被拦截则自动切到静音重试，避免出现“提示可点但按钮灰/无法播”的体验
+          try {
+            await el.video.play();
+            return;
+          } catch (e) {
+            // fallthrough
+          }
+
+          // 二次尝试：静音自动播放（最稳定）
+          try {
+            videoMuted = true;
+            applyVideoSoundState();
+            await el.video.play();
+            toast('已为你静音播放（浏览器限制带声音自动播放），可在播放器上取消静音。');
+            return;
+          } catch (e) {
+            // 最后兜底：提示用户点击
+            toast('自动播放被阻止：请点击视频播放按钮开始播放（必要时先在播放器里静音再点播放）。');
+          }
+        }
+
+        // 默认不把“音色选择”暴露给用户：除非 ui.features.showVoiceSettings=true
+        if (el.voicePanel) {
+          if (features.showVoiceSettings === true) el.voicePanel.style.display = 'block';
+          else el.voicePanel.remove();
+        }
+        const visited = new Set();
+
+        function safeSaveProgress() {
+          try {
+            localStorage.setItem('__AIFILM_PROGRESS__', JSON.stringify({
+              currentNodeId,
+              visited: Array.from(visited)
+            }));
+          } catch (e) {}
+        }
+
+        function safeLoadProgress() {
+          try {
+            const raw = localStorage.getItem('__AIFILM_PROGRESS__');
+            if (!raw) return;
+            const data = JSON.parse(raw);
+            if (data && data.currentNodeId && byId[data.currentNodeId]) currentNodeId = data.currentNodeId;
+            if (data && Array.isArray(data.visited)) {
+              for (const id of data.visited) if (byId[id]) visited.add(id);
+            }
+          } catch (e) {}
+        }
+
+        function showStage(stageEl) {
+          el.stageStart.classList.remove('active');
+          el.stagePlay.classList.remove('active');
+          el.stageEnd.classList.remove('active');
+          stageEl.classList.add('active');
+        }
+
+        function toast(message) {
+          el.toast.textContent = message;
+          el.toast.classList.add('show');
+          window.clearTimeout(toast._t);
+          toast._t = window.setTimeout(() => el.toast.classList.remove('show'), 5200);
+        }
+
+        function clearChoices() {
+          el.choices.innerHTML = '';
+        }
+
+        function clearSpeech() {
+          try {
+            speechTimers.forEach(t => window.clearTimeout(t));
+            speechTimers = [];
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+          } catch (e) {}
+        }
+
+        function saveVoicePrefs() {
+          try {
+            localStorage.setItem('__AIFILM_VOICE_PREFS__', JSON.stringify({
+              speechEnabled,
+              narr: el.voiceNarr ? el.voiceNarr.value : '',
+              dlg: el.voiceDlg ? el.voiceDlg.value : ''
+            }));
+          } catch (e) {}
+        }
+        function loadVoicePrefs() {
+          try {
+            const raw = localStorage.getItem('__AIFILM_VOICE_PREFS__');
+            if (!raw) return;
+            const data = JSON.parse(raw);
+            if (typeof data.speechEnabled === 'boolean') speechEnabled = data.speechEnabled;
+            if (el.speechOn) el.speechOn.checked = !!speechEnabled;
+          } catch (e) {}
+        }
+
+        function getPreferredVoice(kind) {
+          if (!('speechSynthesis' in window)) return null;
+          const voices = window.speechSynthesis.getVoices() || [];
+          if (!voices.length) return null;
+          const femalePref = ['xiaoxiao', 'xiaoyi', 'xiaoyu', 'xiaomeng', '晓晓', '晓伊', '晓雨', '晓梦'];
+          const malePref = ['yunxi', 'yunjian', 'yunyang', 'xiaomo', '云希', '云健', '云扬', '晓墨'];
+          const prefs = kind === 'female' ? femalePref : malePref;
+          const zhVoices = voices.filter(v => /zh|chinese|中文/i.test((v.lang || '') + ' ' + (v.name || '')));
+          for (const key of prefs) {
+            const found = zhVoices.find(v => (v.name || '').toLowerCase().includes(key.toLowerCase()));
+            if (found) return found;
+          }
+          return zhVoices[0] || voices[0] || null;
+        }
+
+        function populateVoiceSelect(selectEl, preferred) {
+          if (!selectEl) return;
+          selectEl.innerHTML = '';
+          const placeholder = document.createElement('option');
+          placeholder.value = '';
+          placeholder.textContent = '自动选择（推荐）';
+          selectEl.appendChild(placeholder);
+
+          const zh = voicesCache.filter(v => /zh|chinese|中文/i.test((v.lang || '') + ' ' + (v.name || '')));
+          const list = zh.length ? zh : voicesCache;
+          for (const v of list) {
+            const opt = document.createElement('option');
+            opt.value = v.name || '';
+            opt.textContent = `${v.name || 'voice'} (${v.lang || ''})`;
+            selectEl.appendChild(opt);
+          }
+          if (preferred && preferred.name) selectEl.value = preferred.name;
+        }
+
+        function initVoices() {
+          if (!('speechSynthesis' in window)) return;
+          voicesCache = window.speechSynthesis.getVoices() || [];
+          const prefNarr = getPreferredVoice('female');
+          const prefDlg = getPreferredVoice('male');
+          populateVoiceSelect(el.voiceNarr, prefNarr);
+          populateVoiceSelect(el.voiceDlg, prefDlg);
+          // restore persisted selection if any
+          try {
+            const raw = localStorage.getItem('__AIFILM_VOICE_PREFS__');
+            if (raw) {
+              const data = JSON.parse(raw);
+              if (el.voiceNarr && data.narr) el.voiceNarr.value = data.narr;
+              if (el.voiceDlg && data.dlg) el.voiceDlg.value = data.dlg;
+            }
+          } catch (e) {}
+        }
+
+        function speakText(text, voiceKind) {
+          if (!speechEnabled || !text) return;
+          if (!('speechSynthesis' in window)) return;
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'zh-CN';
+          utter.rate = 1.0;
+          utter.pitch = voiceKind === 'female' ? 1.06 : 0.96;
+          utter.volume = 1;
+          let voice = null;
+          const selectedName = voiceKind === 'male' ? (el.voiceDlg && el.voiceDlg.value) : (el.voiceNarr && el.voiceNarr.value);
+          if (selectedName) {
+            voice = (voicesCache || []).find(v => v.name === selectedName) || null;
+          }
+          if (!voice) voice = getPreferredVoice(voiceKind || 'female');
+          if (voice) utter.voice = voice;
+          window.speechSynthesis.speak(utter);
+        }
+
+        function getCaptionSegments(node) {
+          const segs = [];
+          const title = (node.title || '').trim();
+          const narration = (node.narration || '').trim();
+          const dialogue = (node.dialogue || '').trim();
+          const endingText = (node.endingText || '').trim();
+          if (title) segs.push({ start: 0.2, end: 1.7, text: `【${title}】` });
+          if (narration) segs.push({ start: 0.8, end: 4.5, text: `旁白：${narration}` });
+          if (dialogue) segs.push({ start: 3.0, end: 7.8, text: dialogue });
+          if (endingText) segs.push({ start: 6.0, end: 9.6, text: `旁白：${endingText}` });
+          return segs;
+        }
+
+        function updateCaptionForNode(node, currentTime) {
+          if (!el.captionText) return;
+          const seg = getCaptionSegments(node).find(s => currentTime >= s.start && currentTime <= s.end);
+          el.captionText.textContent = seg ? seg.text : (node.description || '');
+        }
+
+        function scheduleSpeechForNode(node) {
+          if (!speechEnabled) return;
+          clearSpeech();
+          const narration = (node.narration || '').trim();
+          const dialogue = (node.dialogue || '').trim();
+          const endingText = (node.endingText || '').trim();
+          if (narration) speechTimers.push(window.setTimeout(() => speakText(narration, 'female'), 800));
+          if (dialogue) speechTimers.push(window.setTimeout(() => speakText(dialogue.replace(/\n/g, '。'), 'male'), 3000));
+          if (endingText) speechTimers.push(window.setTimeout(() => speakText(endingText, 'female'), 6000));
+        }
+
+        function setChoices(node) {
+          clearChoices();
+          const choices = Array.isArray(node.choices) ? node.choices : [];
+          if (!choices.length) return;
+
+          for (const c of choices) {
+            const btn = document.createElement('button');
+            btn.textContent = c.text || '继续';
+            btn.onclick = () => gotoNode(c.to);
+            el.choices.appendChild(btn);
+          }
+        }
+
+        function normalizeSrc(p) {
+          if (!p) return '';
+          // 相对路径：默认相对当前 HTML 文件
+          // 注意：file:// 下资源 URL 带 query 在部分浏览器会导致“找不到文件”，因此仅在 http(s) 下做 cache bust
+          if (location && location.protocol === 'file:') return p;
+          const versionTag = encodeURIComponent(meta.updatedAt || meta.createdAt || '1');
+          return p + (p.includes('?') ? '&' : '?') + 'v=' + versionTag;
+        }
+
+        function gotoNode(nodeId) {
+          const node = byId[nodeId];
+          if (!node) {
+            toast(`找不到节点：${nodeId}（请检查 story.json）`);
+            return;
+          }
+          currentNodeId = nodeId;
+          visited.add(nodeId);
+          safeSaveProgress();
+          playNode(node);
+        }
+
+        function playNode(node) {
+          showStage(el.stagePlay);
+          waitingChoice = false;
+          lastPlayedNodeId = node.id;
+          visited.add(node.id);
+          safeSaveProgress();
+          clearSpeech();
+
+          el.nodeTitle.textContent = `${node.id} · ${node.title || ''}`.trim();
+          el.nodeDesc.textContent = node.description || '';
+          if (el.captionText) el.captionText.textContent = node.description || '';
+          clearChoices();
+
+          // 结局：可选择先播放视频，视频结束后再展示结局页；若无视频则直接结局页
+          const src = normalizeSrc(node.media && node.media.video);
+          const poster = normalizeSrc(node.media && node.media.poster);
+
+          // 视频比例（不写死）
+          // 优先级：ui.layout.videoAspectRatio > story问卷aspect_ratio
+          const finalAr = getFinalAspectRatio();
+          applyAspectClasses(finalAr);
+
+          if (poster) el.video.setAttribute('poster', poster);
+          else el.video.removeAttribute('poster');
+
+          if (!src) {
+            el.video.removeAttribute('src');
+            el.video.load();
+            if (node.isEnding) {
+              showEnding(node);
+            } else {
+              waitingChoice = true;
+              setChoices(node);
+              toast(`节点 ${node.id} 缺少视频（media.video），已显示选项。`);
+            }
+            return;
+          }
+
+          el.video.src = src;
+          el.video.load();
+          applyVideoSoundState();
+          applyTtsState();
+          scheduleSpeechForNode(node);
+          // 用安全策略处理浏览器的自动播放限制
+          safeAutoPlay(node);
+        }
+
+        function showEnding(node) {
+          // 结局插画（可选）
+          const endingImage = normalizeSrc(node.media && node.media.endingImage);
+          if (endingImage) {
+            el.endingArt.style.display = 'block';
+            el.endingImg.src = endingImage;
+          } else {
+            el.endingArt.style.display = 'none';
+            el.endingImg.removeAttribute('src');
+          }
+          el.endingText.textContent = node.endingText || node.description || '（未提供结局文字）';
+          showStage(el.stageEnd);
+        }
+
+        el.video.addEventListener('ended', () => {
+          const node = byId[currentNodeId];
+          if (!node) return;
+          clearSpeech();
+
+          if (node.isEnding) {
+            showEnding(node);
+            return;
+          }
+
+          waitingChoice = true;
+          setChoices(node);
+          if (!node.choices || !node.choices.length) {
+            toast('本节点没有分支选项（choices 为空）。你可以在 story.json 中补充。');
+          }
+        });
+
+        el.video.addEventListener('error', () => {
+          const node = byId[currentNodeId];
+          if (!node) return;
+          clearSpeech();
+          if (node.isEnding) {
+            showEnding(node);
+            return;
+          }
+          waitingChoice = true;
+          setChoices(node);
+          toast(`视频加载失败：${node.id}。已为你显示分支，可继续游玩。`);
+        });
+
+        el.video.addEventListener('timeupdate', () => {
+          const node = byId[currentNodeId];
+          if (!node) return;
+          updateCaptionForNode(node, el.video.currentTime || 0);
+        });
+
+        el.btnStart.onclick = () => {
+          if (features.showIntroOnce && !introAlreadyShown()) {
+            pendingStartNodeId = STORY.startNodeId;
+            openIntroOnce();
+            return;
+          }
+          gotoNode(STORY.startNodeId);
+        };
+        el.btnRestart.onclick = () => {
+          currentNodeId = STORY.startNodeId;
+          showStage(el.stageStart);
+        };
+        el.btnReplay.onclick = () => {
+          const node = byId[lastPlayedNodeId];
+          if (node) playNode(node);
+        };
+        if (el.btnReplayNode) {
+          el.btnReplayNode.onclick = () => {
+            const node = byId[currentNodeId];
+            if (node) playNode(node);
+          };
+        }
+
+        function buildRouteText() {
+          const lines = [];
+          for (const n of STORY.nodes) {
+            const title = `${n.id} ${n.title || ''}`.trim();
+            if (n.isEnding) {
+              lines.push(`${title}（结局）`);
+              continue;
+            }
+            const cs = Array.isArray(n.choices) ? n.choices : [];
+            if (!cs.length) {
+              lines.push(`${title} → （无选项）`);
+              continue;
+            }
+            const nexts = cs.map(c => `${c.text}:${c.to}`).join(' / ');
+            lines.push(`${title} → ${nexts}`);
+          }
+          return lines.join('\n');
+        }
+
+        function renderMap() {
+          if (!el.mapRoute || !el.mapNodes) return;
+          el.mapRoute.textContent = buildRouteText();
+          el.mapNodes.innerHTML = '';
+          for (const n of STORY.nodes) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nodeChip' + (n.id === currentNodeId ? ' active' : '');
+            btn.textContent = `${n.id}`;
+            btn.title = n.title || n.id;
+            btn.onclick = () => {
+              closeMap();
+              gotoNode(n.id);
+            };
+            el.mapNodes.appendChild(btn);
+          }
+        }
+
+        function openMap() {
+          if (!el.mapMask) return;
+          renderMap();
+          el.mapMask.classList.add('show');
+        }
+        function closeMap() {
+          if (!el.mapMask) return;
+          el.mapMask.classList.remove('show');
+        }
+
+        function introAlreadyShown() {
+          try { return localStorage.getItem('__AIFILM_INTRO_SHOWN__') === '1'; } catch (e) { return false; }
+        }
+        function markIntroShown() {
+          try { localStorage.setItem('__AIFILM_INTRO_SHOWN__', '1'); } catch (e) {}
+        }
+        function openIntroOnce() {
+          if (!el.introMask) return;
+          if (!features.showIntroOnce) return;
+          if (introAlreadyShown()) return;
+          el.introMask.classList.add('show');
+          markIntroShown();
+        }
+        function closeIntro() {
+          if (!el.introMask) return;
+          el.introMask.classList.remove('show');
+        }
+
+        if (el.btnJump) el.btnJump.onclick = openMap;
+        if (el.btnMap) el.btnMap.onclick = openMap;
+        // 功能开关：地图/章节按钮可关闭
+        if (features.showMapButton === false && el.btnMap) el.btnMap.style.display = 'none';
+        if (features.showChapterButton === false && el.btnJump) el.btnJump.style.display = 'none';
+        if (el.mapClose) el.mapClose.onclick = closeMap;
+        if (el.mapMask) {
+          el.mapMask.addEventListener('click', (e) => {
+            if (e.target === el.mapMask) closeMap();
+          });
+        }
+
+        // 新手引导：进入“游戏播放”后首次弹出一次
+        function continueFromIntro() {
+          closeIntro();
+          if (pendingStartNodeId) {
+            const target = pendingStartNodeId;
+            pendingStartNodeId = '';
+            gotoNode(target);
+          }
+        }
+        if (el.introClose) el.introClose.onclick = continueFromIntro;
+        if (el.introContinue) el.introContinue.onclick = continueFromIntro;
+        if (el.introOpenMap) el.introOpenMap.onclick = () => { closeIntro(); openMap(); };
+        if (el.introMask) {
+          el.introMask.addEventListener('click', (e) => {
+            if (e.target === el.introMask) closeIntro();
+          });
+        }
+
+        loadVoicePrefs();
+        if (features.showSoundButton === false && el.btnSound) el.btnSound.style.display = 'none';
+        if (el.btnSound) {
+          applyTtsState();
+          el.btnSound.onclick = () => {
+            speechEnabled = !speechEnabled;
+            saveVoicePrefs();
+            applyTtsState();
+          };
+        }
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.onvoiceschanged = initVoices;
+          initVoices();
+        }
+        if (el.speechOn) {
+          applyTtsState();
+          el.speechOn.onchange = () => { speechEnabled = !!el.speechOn.checked; saveVoicePrefs(); applyTtsState(); };
+        }
+        if (el.voiceNarr) el.voiceNarr.onchange = saveVoicePrefs;
+        if (el.voiceDlg) el.voiceDlg.onchange = saveVoicePrefs;
+
+        safeLoadProgress();
+
+        // 初始就绪：展示开场页，不自动播放
+        showStage(el.stageStart);
+      })();
+    </script>
+
+  </body>
+</html>

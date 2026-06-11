@@ -1,0 +1,33 @@
+{
+  "version": "1.0",
+  "theme": {
+    "mode": "auto",
+    "fontFamily": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, \"Noto Sans\", \"PingFang SC\",\"Microsoft YaHei\", sans-serif",
+    "colors": {
+      "bg": "#0b0f14",
+      "panel": "rgba(255,255,255,.06)",
+      "text": "#eef2ff",
+      "muted": "rgba(238,242,255,.75)",
+      "primary": "#7c3aed",
+      "primary2": "#22c55e",
+      "danger": "#ef4444"
+    }
+  },
+  "layout": {
+    "maxWidth": 980,
+    "videoAspectRatio": "auto"
+  },
+  "features": {
+    "showIntroOnce": true,
+    "showMapButton": true,
+    "showChapterButton": true,
+    "showVoiceSettings": false,
+    "showSoundButton": true
+  },
+  "copy": {
+    "pill": "离线可玩 · HTML 单文件",
+    "introTitle": "新手引导",
+    "introBody": "1) 先播放当前节点视频（或缺视频会提示）。\n2) 视频播完出现选项按钮，点击即可跳到下一个节点。\n3) 任何时候点右上角“地图”，可查看路线并直接跳转章节。",
+    "introKpis": ["支持分支跳转", "支持章节跳转", "缺素材不崩"]
+  }
+}

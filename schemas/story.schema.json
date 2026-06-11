@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://solo.local/schemas/ai_interactive_film_generator/story.schema.json",
+  "title": "Interactive Film Story",
+  "type": "object",
+  "required": ["meta", "startNodeId", "nodes"],
+  "additionalProperties": false,
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["title", "version", "createdAt", "questionnaire"],
+      "additionalProperties": true,
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "slug": { "type": "string" },
+        "version": { "type": "string", "default": "1.0" },
+        "createdAt": { "type": "string", "description": "ISO 8601 datetime" },
+        "tagline": { "type": "string", "description": "一句话版本（宣传用）" },
+        "synopsis": { "type": "string", "description": "200-500字梗概" },
+        "poster": { "type": "string", "description": "首页海报相对路径，如 assets/images/poster/poster.png" },
+        "runMode": {
+          "type": "string",
+          "enum": ["step_by_step", "auto"],
+          "description": "流程执行模式：逐步确认 / 全自动化"
+        },
+        "questionnaire": {
+          "type": "object",
+          "required": [
+            "genre",
+            "mood",
+            "protagonist_personality",
+            "length",
+            "interactivity",
+            "visual_style",
+            "color_tone",
+            "aspect_ratio"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "genre": { "type": "string" },
+            "mood": { "type": "string" },
+            "protagonist_personality": { "type": "string" },
+            "length": { "type": "string", "enum": ["短", "中", "长"] },
+            "interactivity": { "type": "string", "enum": ["单线剧情", "分支剧情", "多结局"] },
+            "visual_style": { "type": "string" },
+            "color_tone": { "type": "string" },
+            "aspect_ratio": { "type": "string", "enum": ["横版16:9", "竖版9:16"] },
+            "theme_color_mode": {
+              "type": "string",
+              "enum": ["AI自动推断", "用户指定颜色", "开盲盒"]
+            },
+            "theme_color_value": {
+              "type": "string",
+              "description": "当 theme_color_mode=用户指定颜色 时填写，如 墨绿 / 深紫 / #6E56CF"
+            }
+          }
+        }
+      }
+    },
+    "characters": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "role", "bio"],
+        "additionalProperties": true,
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "role": { "type": "string", "enum": ["protagonist", "supporting", "antagonist", "other"] },
+          "age": { "type": ["string", "number"] },
+          "visualState": { "type": "string", "description": "角色视觉状态，如 幼年态/成年态/入魔态/修仙态" },
+          "imageSourceStrategy": {
+            "type": "string",
+            "enum": ["local", "generate"],
+            "description": "角色图来源：用户本地素材 / 技能直接生成"
+          },
+          "bio": { "type": "string", "description": "角色短传摘要" },
+          "appearance": { "type": "string" },
+          "personality": { "type": "string" },
+          "background": { "type": "string" },
+          "desire": { "type": "string" },
+          "catchphrase": { "type": "string" },
+          "consistencyKeywords": { "type": "array", "items": { "type": "string" }, "default": [] },
+          "referenceImages": {
+            "type": "array",
+            "description": "用户提供的角色参考图相对路径列表；若非空，后续节点图与故事板图应优先沿用这些图",
+            "items": { "type": "string" },
+            "default": []
+          },
+          "images": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sheet": { "type": "string", "description": "角色多视角定妆总图（21:9 合成图）" },
+              "front": { "type": "string" },
+              "side": { "type": "string" },
+              "back": { "type": "string" },
+              "face": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "props": {
+      "type": "object",
+      "default": {},
+      "additionalProperties": true,
+      "properties": {
+        "costume": { "type": "string" },
+        "keyItem": { "type": "string" },
+        "signatureSceneStyle": { "type": "string" }
+      }
+    },
+    "startNodeId": { "type": "string", "minLength": 2 },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/node" }
+    }
+  },
+  "$defs": {
+    "choice": {
+      "type": "object",
+      "required": ["text", "to"],
+      "additionalProperties": false,
+      "properties": {
+        "text": { "type": "string", "minLength": 1 },
+        "to": { "type": "string", "minLength": 2 }
+      }
+    },
+    "media": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "video": { "type": "string", "description": "相对路径，如 assets/videos/N0.mp4" },
+        "poster": { "type": "string", "description": "相对路径，如 assets/images/storyboards/N0.png（用于 video poster/网页展示图）" },
+        "endingImage": { "type": "string", "description": "结局插画路径（结局节点）" },
+
+        "sceneImage": { "type": "string", "description": "节点角色场景图（scene still）相对路径" },
+        "storyboardImage": { "type": "string", "description": "节点故事板图（storyboard still）相对路径" },
+
+        "scenePrompt": { "type": "string", "description": "用于生成 scene still 的提示词（可选）" },
+        "storyboardPrompt": { "type": "string", "description": "用于生成 storyboard still 的提示词（可选）" },
+
+        "videoRefImage": { "type": "string", "description": "后续视频 API 的优先参考图路径（自动决策，通常为 storyboardImage）" },
+
+        "durationSeconds": { "type": "number", "minimum": 1, "description": "节点目标视频时长（秒）" },
+        "storyboardSegmentSeconds": { "type": "number", "minimum": 1, "description": "故事板拆分每段秒数（默认 15，可按节点时长调整）" }
+      }
+    },
+    "node": {
+      "type": "object",
+      "required": ["id", "title", "description", "isEnding", "choices", "media"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^N\\d+$|^E\\d+$" },
+        "title": { "type": "string" },
+        "description": { "type": "string", "description": "20-50字场景描述（用于生成图/视频）" },
+        "characterRefs": {
+          "type": "array",
+          "description": "当前节点主要使用的角色ID/视觉状态引用，用于后续生图时选择正确角色基准图",
+          "items": { "type": "string" },
+          "default": []
+        },
+        "dialogue": { "type": "string", "default": "" },
+        "narration": { "type": "string", "default": "" },
+        "isEnding": { "type": "boolean" },
+        "endingText": { "type": "string", "default": "" },
+        "choices": {
+          "type": "array",
+          "default": [],
+          "maxItems": 3,
+          "items": { "$ref": "#/$defs/choice" }
+        },
+        "media": { "$ref": "#/$defs/media" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "isEnding": { "const": true } } },
+          "then": {
+            "properties": {
+              "choices": { "maxItems": 0 }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "type": "video",
+  "name": "YOUR_VIDEO_PROVIDER",
+  "notes": "把用户提供的生视频接口信息填进来。若支持首帧参考，把 FIRST_FRAME_IMAGE_BASE64 占位符映射到对应字段。",
+  "http": {
+    "endpoint": "https://api.example.com/v1/video/generate",
+    "method": "POST",
+    "headers": {
+      "Authorization": "Bearer {{API_KEY}}",
+      "Content-Type": "application/json"
+    },
+    "bodyTemplate": {
+      "prompt": "{{PROMPT}}",
+      "duration_seconds": "{{DURATION_SECONDS}}",
+      "fps": "{{FPS}}",
+      "aspect_ratio": "{{ASPECT_RATIO}}",
+      "first_frame_image_base64": "{{FIRST_FRAME_IMAGE_BASE64}}"
+    },
+    "responseMap": {
+      "kind": "url",
+      "path": "data.video_url"
+    },
+    "async": {
+      "enabled": false
+    }
+  }
+}
+

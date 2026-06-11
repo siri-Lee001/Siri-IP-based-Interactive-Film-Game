@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://solo.local/schemas/ai_interactive_film_generator/ui.schema.json",
+  "title": "Interactive Film UI Config",
+  "type": "object",
+  "required": ["version", "theme", "layout", "features", "copy"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "type": "string", "default": "1.0" },
+    "theme": {
+      "type": "object",
+      "required": ["mode", "fontFamily", "colors"],
+      "additionalProperties": false,
+      "properties": {
+        "mode": { "type": "string", "enum": ["auto", "dark", "light"], "default": "auto" },
+        "fontFamily": { "type": "string" },
+        "colors": {
+          "type": "object",
+          "required": ["bg", "panel", "text", "muted", "primary", "primary2", "danger"],
+          "additionalProperties": false,
+          "properties": {
+            "bg": { "type": "string" },
+            "panel": { "type": "string" },
+            "text": { "type": "string" },
+            "muted": { "type": "string" },
+            "primary": { "type": "string" },
+            "primary2": { "type": "string" },
+            "danger": { "type": "string" }
+          }
+        }
+      }
+    },
+    "layout": {
+      "type": "object",
+      "required": ["maxWidth", "videoAspectRatio"],
+      "additionalProperties": false,
+      "properties": {
+        "maxWidth": { "type": "number", "minimum": 320, "default": 980 },
+        "videoAspectRatio": {
+          "type": "string",
+          "description": "auto | 16:9 | 9:16 | 4:3 | 1:1",
+          "default": "auto"
+        }
+      }
+    },
+    "features": {
+      "type": "object",
+      "required": ["showIntroOnce", "showMapButton", "showChapterButton", "showVoiceSettings", "showSoundButton"],
+      "additionalProperties": false,
+      "properties": {
+        "showIntroOnce": { "type": "boolean", "default": true },
+        "showMapButton": { "type": "boolean", "default": true },
+        "showChapterButton": { "type": "boolean", "default": true },
+        "showVoiceSettings": { "type": "boolean", "default": false },
+        "showSoundButton": { "type": "boolean", "default": true }
+      }
+    },
+    "copy": {
+      "type": "object",
+      "required": ["pill", "introTitle", "introBody", "introKpis"],
+      "additionalProperties": false,
+      "properties": {
+        "pill": { "type": "string" },
+        "introTitle": { "type": "string" },
+        "introBody": { "type": "string" },
+        "introKpis": { "type": "array", "items": { "type": "string" }, "minItems": 0 }
+      }
+    }
+  }
+}

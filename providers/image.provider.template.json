@@ -1,0 +1,28 @@
+{
+  "type": "image",
+  "name": "YOUR_IMAGE_PROVIDER",
+  "notes": "把用户提供的生图接口信息填进来。把密钥放在 headers 里（注意不要提交到公共仓库）。",
+  "http": {
+    "endpoint": "https://api.example.com/v1/image/generate",
+    "method": "POST",
+    "headers": {
+      "Authorization": "Bearer {{API_KEY}}",
+      "Content-Type": "application/json"
+    },
+    "bodyTemplate": {
+      "prompt": "{{PROMPT}}",
+      "negative_prompt": "{{NEGATIVE_PROMPT}}",
+      "width": "{{WIDTH}}",
+      "height": "{{HEIGHT}}",
+      "seed": "{{SEED}}"
+    },
+    "responseMap": {
+      "kind": "url",
+      "path": "data.url"
+    },
+    "async": {
+      "enabled": false
+    }
+  }
+}
+

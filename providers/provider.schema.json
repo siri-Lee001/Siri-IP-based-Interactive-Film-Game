@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://solo.local/schemas/ai_interactive_film_generator/provider.schema.json",
+  "title": "AI Media Provider Config",
+  "type": "object",
+  "required": ["type", "name", "http"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "type": "string", "enum": ["image", "video"] },
+    "name": { "type": "string", "minLength": 1 },
+    "notes": { "type": "string" },
+    "http": {
+      "type": "object",
+      "required": ["endpoint", "method", "headers", "bodyTemplate", "responseMap"],
+      "additionalProperties": false,
+      "properties": {
+        "endpoint": { "type": "string", "minLength": 8, "description": "完整 URL" },
+        "method": { "type": "string", "enum": ["POST", "GET"] },
+        "headers": {
+          "type": "object",
+          "additionalProperties": { "type": "string" },
+          "description": "鉴权写在这里（例如 Authorization 或 X-API-Key）"
+        },
+        "bodyTemplate": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "请求 JSON 模板，使用 {{PLACEHOLDER}} 占位符"
+        },
+        "responseMap": {
+          "type": "object",
+          "required": ["kind", "path"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "type": "string", "enum": ["url", "base64", "object"] },
+            "path": {
+              "type": "string",
+              "description": "响应字段路径（点号路径），如 data.output.url 或 output[0].url"
+            }
+          }
+        },
+        "async": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": { "type": "boolean", "default": false },
+            "statusEndpoint": { "type": "string", "description": "轮询接口（可选）" },
+            "statusPath": { "type": "string", "description": "状态字段路径（可选）" },
+            "successValue": { "type": "string", "description": "成功标识值（可选）" },
+            "resultPath": { "type": "string", "description": "结果字段路径（可选）" }
+          }
+        }
+      }
+    }
+  }
+}
+
