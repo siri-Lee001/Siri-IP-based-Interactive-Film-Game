@@ -1,0 +1,23 @@
+output/
+
+# Project-local secrets and runtime configs
+**/providers/image.provider.json
+**/providers/video.provider.json
+**/ENV.md
+**/.env
+**/.env.*
+
+# Python caches and build artifacts
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+
+# Temporary render files
+tools/_render_tmp/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
